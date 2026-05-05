@@ -1,3 +1,3 @@
-from test.tests import SumTest
+from test.tests import Test
 
-if __name__ == '__main__':    SumTest().run_tests()
+if __name__ == '__main__':    Test().run_tests()
