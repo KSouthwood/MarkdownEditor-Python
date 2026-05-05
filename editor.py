@@ -1,17 +1,23 @@
+from unittest import case
+
+
 class Editor:
-    formatters: list = ["plain", "bold", "italic", "header", "link",
-                        "inline-code", "ordered-list", "unordered-list", "new-line"]
+    formatters: list = ["plain", "bold", "italic", "header", "link", "inline-code",
+                         # "ordered-list", "unordered-list",
+                        "new-line"]
     commands: list = ["!help", "!done"]
 
     def __init__(self):
-        pass
+        self.text: list = [""]
 
-    def start_editor(self):
+    def start_editor(self) -> None:
         command: str = ""
         while command != "!done":
             command = self._get_formatter()
             if command == "!help":
                 self._print_help()
+            elif command != "!done":
+                self._do_format(command)
 
     def _get_formatter(self) -> str:
         command: str = ""
@@ -25,6 +31,61 @@ class Editor:
         print(f"Available formatters: {' '.join(self.formatters)}")
         print(f"Special commands: {' '.join(self.commands)}")
 
+    def _do_format(self, formatter: str) -> None:
+        match formatter:
+            case "plain":
+                self._plain()
+            case "bold":
+                self._bold()
+            case "italic":
+                self._italic()
+            case "header":
+                self._header()
+            case "link":
+                self._link()
+            case "inline-code":
+                self._inline_code()
+            case "new-line":
+                self._new_line()
+
+        for line in self.text:
+            print(line)
+
+    def _get_text(self, prompt: str) -> str:
+        return input(prompt + ": ")
+
+    def _plain(self) -> None:
+        self.text[-1] += self._get_text("Text")
+
+    def _bold(self) -> None:
+        self.text[-1] += "**" + self._get_text("Text") + "**"
+
+    def _italic(self) -> None:
+        self.text[-1] += "*" + self._get_text("Text") + "*"
+
+    def _inline_code(self) -> None:
+        self.text[-1] += "`" + self._get_text("Text") + "`"
+
+    def _new_line(self) -> None:
+        self.text.append("")
+
+    def _header(self) -> None:
+        level: int = 0
+        while level < 1 or level > 6:
+            level = int(self._get_text("Level"))
+            if level < 1 or level > 6:
+                print("The level should be within the range of 1 to 6")
+        text: str = self._get_text("Text")
+        if self.text[-1] != "":
+            self.text.extend(["#" * level + " " + text, ""])
+        else:
+            self.text[-1] = "#" * level + " " + text
+            self.text.append("")
+
+    def _link(self) -> None:
+        label: str = self._get_text("Label")
+        url: str = self._get_text("URL")
+        self.text[-1] += f"[{label}]({url})"
 
 if __name__ == '__main__':
     Editor().start_editor()
