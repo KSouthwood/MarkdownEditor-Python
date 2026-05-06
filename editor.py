@@ -1,6 +1,3 @@
-from unittest import case
-
-
 class Editor:
     formatters: list = ["plain", "bold", "italic", "header", "link", "inline-code",
                         "ordered-list", "unordered-list",
@@ -18,6 +15,7 @@ class Editor:
                 self._print_help()
             elif command != "!done":
                 self._do_format(command)
+        self._save_file()
 
     def _get_formatter(self) -> str:
         command: str = ""
@@ -105,6 +103,12 @@ class Editor:
         for row in range(1, rows + 1):
             self.text.append(list_type(row) + self._get_text(f"Row #{row}"))
         self.text.append("")
+
+    def _save_file(self):
+        file = open("output.md", "w")
+        file.write("\n".join(self.text))
+        file.close()
+
 
 if __name__ == '__main__':
     Editor().start_editor()
