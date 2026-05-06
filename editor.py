@@ -3,7 +3,7 @@ from unittest import case
 
 class Editor:
     formatters: list = ["plain", "bold", "italic", "header", "link", "inline-code",
-                         # "ordered-list", "unordered-list",
+                        "ordered-list", "unordered-list",
                         "new-line"]
     commands: list = ["!help", "!done"]
 
@@ -47,6 +47,10 @@ class Editor:
                 self._inline_code()
             case "new-line":
                 self._new_line()
+            case "ordered-list":
+                self._list(lambda n: f"{n}. ")
+            case "unordered-list":
+                self._list(lambda _: "* ")
 
         for line in self.text:
             print(line)
@@ -86,6 +90,21 @@ class Editor:
         label: str = self._get_text("Label")
         url: str = self._get_text("URL")
         self.text[-1] += f"[{label}]({url})"
+
+    def _list(self, list_type) -> None:
+        rows: int = 0
+        while rows < 1:
+            try:
+                while (rows := int(self._get_text("Number of rows"))) < 1:
+                    raise ValueError
+            except ValueError:
+                print("The number of rows should be greater than zero")
+
+        if self.text[-1] == "":
+            del self.text[-1]
+        for row in range(1, rows + 1):
+            self.text.append(list_type(row) + self._get_text(f"Row #{row}"))
+        self.text.append("")
 
 if __name__ == '__main__':
     Editor().start_editor()
